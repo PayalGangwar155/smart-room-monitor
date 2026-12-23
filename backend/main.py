@@ -2,7 +2,9 @@ from datetime import date
 import logging
 import sqlite3
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi.security import APIKeyHeader
+from config import API_KEY
 from database import get_connection, init_db
 from models import Reading, Device
 
@@ -12,11 +14,17 @@ logger = logging.getLogger(__name__)
 app = FastAPI(title="Smart Room Monitor")
 init_db()
 
+key_header = APIKeyHeader(name="X-API-Key")
+
+def check_key(key: str = Depends(key_header)):
+    if key != API_KEY:
+        raise HTTPException(status_code=401, detail="Invalid API key")
+
 @app.get("/")
 def root():
     return {"status": "running"}
 
-@app.post("/readings")
+@app.post("/readings", dependencies=[Depends(check_key)])
 def add_reading(reading: Reading):
     conn = get_connection()
     try:
@@ -61,7 +69,7 @@ def history(
     conn.close()
     return [dict(row) for row in rows]
 
-@app.post("/devices")
+@app.post("/devices", dependencies=[Depends(check_key)])
 def register_device(device: Device):
     conn = get_connection()
     conn.execute("INSERT OR REPLACE INTO devices VALUES (?, ?)", (device.device_id, device.name))
