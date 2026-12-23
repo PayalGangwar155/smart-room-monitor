@@ -19,3 +19,9 @@ def add_reading(reading: Reading):
     conn.commit()
     conn.close()
     return {"message": "saved"}
+@app.get("/readings/latest")
+def latest_reading():
+    conn = get_connection()
+    row = conn.execute("SELECT * FROM readings ORDER BY id DESC LIMIT 1").fetchone()
+    conn.close()
+    return dict(row) if row else {}
