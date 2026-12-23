@@ -14,6 +14,15 @@ logger = logging.getLogger(__name__)
 app = FastAPI(title="Smart Room Monitor")
 init_db()
 
+from fastapi.middleware.cors import CORSMiddleware
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 key_header = APIKeyHeader(name="X-API-Key")
 
 def check_key(key: str = Depends(key_header)):
