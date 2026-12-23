@@ -2,6 +2,10 @@ from fastapi import FastAPI, HTTPException
 from database import get_connection, init_db
 from models import Reading
 import sqlite3
+import logging
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 
 app = FastAPI(title="Smart Room Monitor")
 init_db()
@@ -20,9 +24,11 @@ def add_reading(reading: Reading):
         )
         conn.commit()
     except sqlite3.Error:
+        logger.exception("Could not save reading")
         raise HTTPException(status_code=500, detail="Could not save reading")
     finally:
         conn.close()
+    logger.info("Reading saved from %s", reading.device_id)
     return {"message": "saved"}
 
 @app.get("/readings/latest")
