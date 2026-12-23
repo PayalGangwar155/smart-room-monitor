@@ -25,3 +25,9 @@ def latest_reading():
     row = conn.execute("SELECT * FROM readings ORDER BY id DESC LIMIT 1").fetchone()
     conn.close()
     return dict(row) if row else {}
+@app.get("/readings")
+def history():
+    conn = get_connection()
+    rows = conn.execute("SELECT * FROM readings ORDER BY id DESC").fetchall()
+    conn.close()
+    return [dict(row) for row in rows]
