@@ -1,9 +1,10 @@
-from fastapi import FastAPI, HTTPException, Query
-from fastapi import FastAPI, HTTPException
-from database import get_connection, init_db
-from models import Reading
-import sqlite3
+from datetime import date
 import logging
+import sqlite3
+
+from fastapi import FastAPI, HTTPException, Query
+from database import get_connection, init_db
+from models import Reading, Device
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -38,6 +39,7 @@ def latest_reading():
     row = conn.execute("SELECT * FROM readings ORDER BY id DESC LIMIT 1").fetchone()
     conn.close()
     return dict(row) if row else {}
+
 @app.get("/readings")
 def history(
     start: date | None = None,
@@ -56,5 +58,20 @@ def history(
          str(end) if end else None, str(end) if end else None,
          limit, offset),
     ).fetchall()
+    conn.close()
+    return [dict(row) for row in rows]
+
+@app.post("/devices")
+def register_device(device: Device):
+    conn = get_connection()
+    conn.execute("INSERT OR REPLACE INTO devices VALUES (?, ?)", (device.device_id, device.name))
+    conn.commit()
+    conn.close()
+    return {"message": "registered"}
+
+@app.get("/devices")
+def list_devices():
+    conn = get_connection()
+    rows = conn.execute("SELECT * FROM devices").fetchall()
     conn.close()
     return [dict(row) for row in rows]
