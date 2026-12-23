@@ -1,3 +1,4 @@
+from datetime import date
 from fastapi import FastAPI, HTTPException
 from database import get_connection, init_db
 from models import Reading
@@ -37,10 +38,16 @@ def latest_reading():
     row = conn.execute("SELECT * FROM readings ORDER BY id DESC LIMIT 1").fetchone()
     conn.close()
     return dict(row) if row else {}
-
 @app.get("/readings")
-def history():
+def history(start: date | None = None, end: date | None = None):
     conn = get_connection()
-    rows = conn.execute("SELECT * FROM readings ORDER BY id DESC").fetchall()
+    rows = conn.execute(
+        """SELECT * FROM readings
+           WHERE (? IS NULL OR date(created_at) >= ?)
+             AND (? IS NULL OR date(created_at) <= ?)
+           ORDER BY id DESC""",
+        (str(start) if start else None, str(start) if start else None,
+         str(end) if end else None, str(end) if end else None),
+    ).fetchall()
     conn.close()
     return [dict(row) for row in rows]
