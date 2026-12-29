@@ -1,4 +1,5 @@
 #include <WiFi.h>
+#include <HTTPClient.h>
 #include <DHT.h>
 #include "secrets.h"
 
@@ -6,6 +7,19 @@
 #define DHT_TYPE DHT22
 
 DHT dht(DHT_PIN, DHT_TYPE);
+
+void sendReading(float temperature, float humidity) {
+  HTTPClient http;
+  http.begin(SERVER_URL);
+  http.addHeader("Content-Type", "application/json");
+  http.addHeader("X-API-Key", API_KEY);
+
+  String body = "{\"device_id\":\"room-1\",\"temperature\":" + String(temperature, 1) +
+                ",\"humidity\":" + String(humidity, 1) + "}";
+  int code = http.POST(body);
+  Serial.printf("Server response: %d\n", code);
+  http.end();
+}
 
 void setup() {
   Serial.begin(115200);
@@ -25,7 +39,7 @@ void loop() {
   if (isnan(temperature) || isnan(humidity)) {
     Serial.println("Sensor read failed");
   } else {
-    Serial.printf("Temperature: %.1f C, Humidity: %.1f %%\n", temperature, humidity);
+    sendReading(temperature, humidity);
   }
   delay(5000);
 }
