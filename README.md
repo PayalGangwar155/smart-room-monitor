@@ -22,5 +22,5 @@ Monitors room temperature and humidity using an ESP32 or a simulator, with a Fas
     python -m uvicorn main:app --reload
 
 API docs: http://127.0.0.1:8000/docs
-Author:
+
 
