@@ -18,8 +18,13 @@ function App() {
         <h2>Temperature</h2>
         <p>{reading?.temperature ?? '--'} °C</p>
       </section>
+            <section>
+        <h2>Humidity</h2>
+        <p>{reading?.humidity ?? '--'} %</p>
+      </section>
     </main>
   )
 }
 
 export default App
+      
