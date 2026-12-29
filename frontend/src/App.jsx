@@ -4,8 +4,11 @@ import { getLatestReading } from './api'
 function App() {
   const [reading, setReading] = useState(null)
 
-  useEffect(() => {
-    getLatestReading().then(setReading).catch(console.error)
+    useEffect(() => {
+    const load = () => getLatestReading().then(setReading).catch(console.error)
+    load()
+    const timer = setInterval(load, 5000)
+    return () => clearInterval(timer)
   }, [])
 
   return (
