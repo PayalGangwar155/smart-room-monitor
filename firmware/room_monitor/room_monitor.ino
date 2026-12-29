@@ -43,3 +43,9 @@ void loop() {
   }
   delay(5000);
 }
+  if (WiFi.status() != WL_CONNECTED) {
+    Serial.println("Wi-Fi lost, reconnecting...");
+    WiFi.reconnect();
+    delay(5000);
+    return;
+  }
